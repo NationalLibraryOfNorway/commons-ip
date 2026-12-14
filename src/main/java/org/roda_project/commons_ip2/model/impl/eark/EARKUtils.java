@@ -284,18 +284,15 @@ public class EARKUtils {
         }
         final String representationId = representation.getObjectID();
         // 20160407 hsilva: not being used by Common Specification v0.13
-        final boolean isRepresentationMetadataOther = representation.getOtherMetadata() != null
-            && !representation.getOtherMetadata().isEmpty();
-        final boolean isRepresentationMetadata = representation.getDescriptiveMetadata() != null
-            && !representation.getDescriptiveMetadata().isEmpty()
-            || representation.getPreservationMetadata() != null
-            && !representation.getPreservationMetadata().isEmpty();
-        final boolean isRepresentationDocumentation = representation.getDocumentation() != null
-            && !representation.getDocumentation().isEmpty();
-        final boolean isRepresentationSchemas = representation.getSchemas() != null
-            && !representation.getSchemas().isEmpty();
-        final boolean isRepresentationsData = representation.getData() != null
-            && !representation.getData().isEmpty();
+        final boolean isRepresentationMetadataOther = hasItems(representation.getOtherMetadata());
+        final boolean isRepresentationMetadata = hasItems(representation.getDescriptiveMetadata())
+            || hasItems(representation.getPreservationMetadata())
+            || hasItems(representation.getTechnicalMetadata())
+            || hasItems(representation.getSourceMetadata())
+            || hasItems(representation.getRightsMetadata());
+        final boolean isRepresentationDocumentation = hasItems(representation.getDocumentation());
+        final boolean isRepresentationSchemas = hasItems(representation.getSchemas());
+        final boolean isRepresentationsData = hasItems(representation.getData());
         final IPHeader header = new IPHeader(IPEnums.IPStatus.NEW).setAgents(representation.getAgents());
         final MetsWrapper representationMETSWrapper;
 
@@ -1435,6 +1432,10 @@ public class EARKUtils {
   protected IPInterface processSubmissionMetadata(final MetsWrapper metsWrapper, final IPInterface ip,
                                                   final Path basePath) {
     return processFile(ip, metsWrapper.getSubmissionsDiv(), IPConstants.SUBMISSION, basePath);
+  }
+
+  private static boolean hasItems(final List<?> list) {
+    return list != null && !list.isEmpty();
   }
 
 }
